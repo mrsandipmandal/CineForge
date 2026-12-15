@@ -617,6 +617,12 @@ CineForge **v0.2.0** introduces cinematic 2.5D animation, a non-destructive pre-
   - **OpenAI.fm TTS** (`tools/audio/openaifm_tts.py`): High-expressivity multi-accent speech.
   - **OpenRouter Free Audio Gateway** (`tools/audio/openrouter_tts.py`): Multi-model zero-cost audio inference.
   - **Dhee IndicF5 TTS** (`tools/audio/dhee_indicf5_tts.py`): High-fidelity regional Indian voice cloning.
+  - **Speechma Local API** (`tools/audio/speechma_tts.py`, `tools/audio/speechma_voice_changer.py`, `tools/audio/speechma_music.py`, `tools/analysis/speechma_stt.py`): Zero-key REST integration (`SPEECHMA_API_URL`, default `http://127.0.0.1:8000`) for TTS (`/tts`), zero-shot voice cloning (`/clone`), voice design (`/design`), voice changer (`/changer`), music/SFX/song/lyrics, and STT (`/stt`).
+    ```bash
+    # Start local Speechma server, then invoke from CineForge:
+    uvicorn speechma_api:app --host 127.0.0.1 --port 8000
+    cineforge tools run speechma_tts --input '{"text":"Hello from CineForge","voice":"Karan","output_path":"projects/demo.mp3"}'
+    ```
 - **Sandip Studio Audio Master** (`tools/audio/sandip_audio_master.py`): Broadcast-standard EBU R128 (-14 LUFS) mastering chain with 3-band parametric EQ, gentle dynamic compression, and gating.
 
 ### 🎥 4. Google Veo 2 Integration
