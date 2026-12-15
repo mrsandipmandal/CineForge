@@ -737,6 +737,7 @@ class TestCapabilityMetadata:
             "indic_speak",
             "mms",
             "voxcpm2",
+            "speechma",
             "dheeyantra",
             "kokoro",
             "openaifm",

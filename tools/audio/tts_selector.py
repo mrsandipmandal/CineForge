@@ -555,6 +555,19 @@ class TTSSelector(BaseTool):
         elif tool.name == "voxcpm2_tts":
             adapted.setdefault("operation", "synthesize")
 
+        elif tool.name == "speechma_tts":
+            if inputs.get("reference_audio") and "reference_audio" not in adapted:
+                adapted["reference_audio"] = inputs["reference_audio"]
+            if inputs.get("ref_audio") and "reference_audio" not in adapted:
+                adapted["reference_audio"] = inputs["ref_audio"]
+            if inputs.get("language_code") and "language" not in adapted:
+                adapted["language"] = inputs["language_code"]
+            if not inputs.get("voice") and not inputs.get("voice_id"):
+                if "hi" in lang:
+                    adapted["voice"] = "Swara"
+                else:
+                    adapted["voice"] = "Karan"
+
         elif tool.name == "piper_tts":
             if not adapted.get("model"):
                 if "bn" in lang:

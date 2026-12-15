@@ -1401,7 +1401,7 @@ function renderTTSPriorityView() {
         style: "font-size:11px;padding:6px 12px;margin-left:auto;",
         onclick: async () => {
           await postJSON("/api/tts/config", {
-            provider_priority: ["openaifm", "kokoro", "voxcpm2", "piper", "indic", "mms", "f5", "openai"],
+            provider_priority: ["openaifm", "kokoro", "voxcpm2", "speechma", "piper", "indic", "mms", "f5", "openai"],
           });
           loadAndRenderStatus();
         },
