@@ -258,7 +258,10 @@ class EdgeTTSTool(BaseTool):
         else:
             import tempfile
 
-            out = Path(tempfile.mktemp(suffix=".mp3", prefix="edge_tts_"))
+            with tempfile.NamedTemporaryFile(
+                suffix=".mp3", prefix="edge_tts_", delete=False
+            ) as tmp:
+                out = Path(tmp.name)
 
         out.parent.mkdir(parents=True, exist_ok=True)
 

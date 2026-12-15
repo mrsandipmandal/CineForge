@@ -143,18 +143,29 @@ class _Handler(SimpleHTTPRequestHandler):
                     return full
         return os.path.join(self.roots.get("/work", "."), "__nope__")
 
+    def _is_safe_path(self, candidate: str) -> Optional[str]:
+        resolved = os.path.realpath(candidate)
+        for root in self.roots.values():
+            safe_root = os.path.realpath(root)
+            try:
+                if os.path.commonpath([safe_root, resolved]) == safe_root:
+                    return resolved
+            except ValueError:
+                continue
+        return None
+
     def send_head(self):
         # byte ranges, so the preview's <video> can seek
         rng = self.headers.get("Range")
-        path = self.translate_path(self.path)
-        if not rng or not os.path.isfile(path):
+        safe_path = self._is_safe_path(self.translate_path(self.path))
+        if not rng or not safe_path or not os.path.isfile(safe_path):
             return super().send_head()
         try:
-            size = os.path.getsize(path)
+            size = os.path.getsize(safe_path)
             a, b = rng.replace("bytes=", "").split("-")[:2]
             start = int(a) if a else max(0, size - int(b))
             end = min(int(b), size - 1) if (a and b) else size - 1
-            f = open(path, "rb")
+            f = open(safe_path, "rb")
             f.seek(start)
             self.send_response(206)
             self.send_header("Content-Type", self.guess_type(path))

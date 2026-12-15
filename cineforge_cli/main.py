@@ -134,12 +134,12 @@ def _mask_secret_preview(secret: str) -> str:
     return f"{secret[:4]}••••{secret[-4:]} ({n} chars)"
 
 
-def _read_masked_posix_tty(prompt_label: str) -> Optional[str]:
+def _read_masked_posix_tty(field_label: str) -> Optional[str]:
     """Read a line from a POSIX TTY showing '*' feedback on type or paste."""
     import termios
     import tty
 
-    sys.stdout.write(f"{prompt_label}: ")
+    sys.stdout.write(f"{field_label}: ")
     sys.stdout.flush()
 
     fd = sys.stdin.fileno()
@@ -187,7 +187,7 @@ def _read_masked_posix_tty(prompt_label: str) -> Optional[str]:
 
 
 def _prompt_api_key_value(
-    prompt_label: str,
+    field_label: str,
     *,
     env_name: str,
     show_keys: bool = False,
@@ -205,7 +205,7 @@ def _prompt_api_key_value(
     if is_tty and not show_keys:
         if os.name == "posix":
             try:
-                raw = _read_masked_posix_tty(prompt_label)
+                raw = _read_masked_posix_tty(field_label)
             except Exception:
                 raw = None
                 is_tty = False
@@ -213,7 +213,7 @@ def _prompt_api_key_value(
             try:
                 import msvcrt  # type: ignore[import-not-found]
 
-                sys.stdout.write(f"{prompt_label}: ")
+                sys.stdout.write(f"{field_label}: ")
                 sys.stdout.flush()
                 buf: list[str] = []
                 aborted = False
@@ -254,7 +254,7 @@ def _prompt_api_key_value(
             return None if cleaned.lower() in (":done", ":stop", ":quit", ":exit") else cleaned
 
     try:
-        raw = typer.prompt(prompt_label, default="", show_default=False, hide_input=False)
+        raw = typer.prompt(field_label, default="", show_default=False, hide_input=False)
     except (typer.Abort, EOFError, KeyboardInterrupt):
         return None
     cleaned = _normalize_pasted_key(raw, env_name=env_name)
@@ -367,10 +367,8 @@ def setup(
                 existing = os.environ.get(env_name, "").strip()
 
                 if existing:
-                    if is_secret and not show_keys:
+                    if is_secret:
                         state_hint = f"[set: {_mask_secret_preview(existing)}, Enter to keep]"
-                    elif is_secret:
-                        state_hint = f"[set: {existing}, Enter to keep]"
                     else:
                         state_hint = f"[current: {existing}, Enter to keep]"
                 elif example_default:
