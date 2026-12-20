@@ -131,3 +131,4 @@ sample-files/faces/*/thumbnails/*
 !sample-files/**/character-profile.json
 !sample-files/**/identity-index.json
 
+tmp_remotion/*
