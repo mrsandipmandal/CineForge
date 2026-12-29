@@ -156,7 +156,7 @@ class SpeechmaVoiceChanger(BaseTool):
                 success=False,
                 error="Provide 'target_sample_path'/'target_path' or 'target_url'.",
             )
-        if not self._client.is_available():
+        if not self._client.ensure_available():
             return ToolResult(success=False, error=self._client.unavailable_reason())
 
         start = time.time()

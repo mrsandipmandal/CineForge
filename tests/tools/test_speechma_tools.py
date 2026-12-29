@@ -469,3 +469,33 @@ def test_real_loopback_http_transport_roundtrip(tmp_path, monkeypatch):
         server.shutdown()
         server.server_close()
 
+
+def test_auto_start_launches_uvicorn_when_down(tmp_path, monkeypatch):
+    from tools.audio._speechma_client import SpeechmaClient
+
+    fake_dir = tmp_path / "speechma"
+    fake_dir.mkdir()
+    (fake_dir / "speechma_api.py").write_text("# stub", encoding="utf-8")
+
+    monkeypatch.setenv("SPEECHMA_DIR", str(fake_dir))
+    monkeypatch.setenv("SPEECHMA_API_URL", "http://127.0.0.1:8099")
+    monkeypatch.setenv("SPEECHMA_ALLOW_AUTOSTART_IN_TESTS", "1")
+
+    client = SpeechmaClient()
+    health_calls = {"n": 0}
+
+    def fake_available(timeout=1.5):
+        health_calls["n"] += 1
+        return health_calls["n"] >= 2
+
+    with (
+        patch.object(client, "is_available", side_effect=fake_available),
+        patch("tools.audio._speechma_client.subprocess.Popen") as m_popen,
+    ):
+        assert client.ensure_available(startup_timeout=2.0) is True
+
+    cmd = m_popen.call_args[0][0]
+    assert "-m" in cmd and "uvicorn" in cmd and "speechma_api:app" in cmd
+    assert "8099" in cmd
+
+

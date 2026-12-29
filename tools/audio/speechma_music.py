@@ -180,7 +180,7 @@ class SpeechmaMusic(BaseTool):
                 error=f"Unsupported operation '{op}'. Expected music, sfx, song, or lyrics.",
             )
 
-        if not self._client.is_available():
+        if not self._client.ensure_available():
             return ToolResult(success=False, error=self._client.unavailable_reason())
 
         start = time.time()

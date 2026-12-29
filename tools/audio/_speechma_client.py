@@ -8,6 +8,9 @@ embedding browser automation or CAPTCHA logic inside CineForge.
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
+import time
 from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, Mapping, Optional
@@ -141,6 +144,75 @@ class SpeechmaClient:
             f"Speechma server not reachable at {self.server_url}. "
             "Check that `speechma_api:app` is running and SPEECHMA_API_URL is correct."
         )
+
+    @staticmethod
+    def is_auto_start_enabled() -> bool:
+        raw = os.environ.get("SPEECHMA_AUTO_START", "true").strip().lower()
+        return raw not in {"0", "false", "no", "off"}
+
+    @staticmethod
+    def resolve_speechma_dir() -> Optional[Path]:
+        explicit = os.environ.get("SPEECHMA_DIR", "").strip()
+        if explicit:
+            p = Path(explicit).expanduser()
+            return p if (p / "speechma_api.py").is_file() else None
+        sibling = Path(__file__).resolve().parents[3] / "speechma"
+        if (sibling / "speechma_api.py").is_file():
+            return sibling
+        return None
+
+    def _is_loopback_url(self) -> bool:
+        host = (urlparse(self.server_url).hostname or "").lower()
+        return host in {"127.0.0.1", "localhost", "::1"}
+
+    def ensure_available(self, startup_timeout: float = 15.0) -> bool:
+        """Return True if Speechma is healthy, auto-starting local uvicorn if needed."""
+        if self.is_disabled():
+            return False
+        if self.is_available():
+            return True
+        if os.environ.get("PYTEST_CURRENT_TEST") and not os.environ.get("SPEECHMA_ALLOW_AUTOSTART_IN_TESTS"):
+            return False
+        if not self.is_auto_start_enabled() or not self._is_loopback_url():
+            return False
+
+        speechma_dir = self.resolve_speechma_dir()
+        if speechma_dir is None:
+            return False
+
+        parsed = urlparse(self.server_url)
+        host = parsed.hostname or "127.0.0.1"
+        port = parsed.port or 8000
+
+        venv_py = speechma_dir / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        py_exe = str(venv_py) if venv_py.is_file() else sys.executable
+
+        try:
+            subprocess.Popen(
+                [
+                    py_exe,
+                    "-m",
+                    "uvicorn",
+                    "speechma_api:app",
+                    "--host",
+                    host,
+                    "--port",
+                    str(port),
+                ],
+                cwd=str(speechma_dir),
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=(os.name != "nt"),
+            )
+        except Exception:
+            return False
+
+        deadline = time.monotonic() + startup_timeout
+        while time.monotonic() < deadline:
+            if self.is_available(timeout=1.0):
+                return True
+            time.sleep(0.4)
+        return False
 
     def is_available(self, timeout: float = 1.5) -> bool:
         if self.is_disabled():

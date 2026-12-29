@@ -158,6 +158,8 @@ _EXTRA_ENV_DESCRIPTIONS: dict[str, str] = {
     "KOKORO_API_URL": "Local or remote Kokoro TTS server URL",
     "KOKORO_DISABLED": "Set true to disable Kokoro TTS provider",
     "SPEECHMA_API_URL": "Local Speechma FastAPI server URL (default: http://127.0.0.1:8000)",
+    "SPEECHMA_DIR": "Path to local speechma checkout containing speechma_api.py",
+    "SPEECHMA_AUTO_START": "Auto-start local Speechma server when not running (default: true)",
     "SPEECHMA_DISABLED": "Set true to disable Speechma provider tools",
     "SPEECHMA_TIMEOUT": "Request timeout in seconds for Speechma API calls (default: 600)",
     "BACKLOT_HOST": "Backlot Control Room bind host (default: 127.0.0.1)",

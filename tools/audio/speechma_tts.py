@@ -208,7 +208,7 @@ class SpeechmaTTS(BaseTool):
         if not text:
             return ToolResult(success=False, error="Parameter 'text' is required.")
 
-        if not self._client.is_available():
+        if not self._client.ensure_available():
             return ToolResult(success=False, error=self._client.unavailable_reason())
 
         start = time.time()
