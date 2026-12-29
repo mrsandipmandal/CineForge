@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#-how-cineforge-works">🧠 How It Works</a> &nbsp;·&nbsp;
-  <a href="#-whats-new-in-v034">🚀 What's New in v0.3.4</a> &nbsp;·&nbsp;
+  <a href="#-whats-new-in-v035">🚀 What's New in v0.3.5</a> &nbsp;·&nbsp;
   <a href="#-quick-start--installation">⚡ Quick Start</a> &nbsp;·&nbsp;
   <a href="#-shortcuts--quick-commands-reference">⌨️ Shortcuts Cheat Sheet</a> &nbsp;·&nbsp;
   <a href="#-complete-documentation-index">📚 Documentation Index</a> &nbsp;·&nbsp;
@@ -30,7 +30,7 @@
   <img src="https://img.shields.io/badge/remotion-4.0-E50914?style=flat-square" alt="Remotion">
   <img src="https://img.shields.io/badge/ffmpeg-8.0%20%7C%209.0-007808?style=flat-square" alt="FFmpeg">
   <img src="https://img.shields.io/badge/tests-2611%20passed-brightgreen?style=flat-square" alt="Tests">
-  <a href="https://github.com/mrsandipmandal/CineForge/releases"><img src="https://img.shields.io/badge/release-v0.3.4-orange?style=flat-square" alt="Release"></a>
+  <a href="https://github.com/mrsandipmandal/CineForge/releases"><img src="https://img.shields.io/badge/release-v0.3.5-orange?style=flat-square" alt="Release"></a>
 </p>
 
 <p align="center"><strong>Connect & Community</strong></p>
@@ -526,8 +526,19 @@ print(res.success, res.artifacts)
 
 ---
 
+<a id="-whats-new-in-v035"></a>
+## 🚀 What's New in v0.3.5 (Patch Release)
+
+CineForge **v0.3.5** adds automatic local Speechma server startup and resolves all open GitHub CodeQL and Trivy security findings:
+
+- **Speechma Auto-Start (`SPEECHMA_DIR` & `SPEECHMA_AUTO_START`)**: Automatically starts `uvicorn speechma_api:app` from your local Speechma checkout when not already running.
+- **Security Hardening**: Resolved all 11 CodeQL and Trivy code-scanning alerts across CLI secret masking (`cineforge_cli/main.py`), `edge_tts` temporary file creation, path containment (`ai-video-editor/scripts/common.py`), and `remotion-composer` npm overrides (`cross-spawn`, `ws`, `terser`).
+- **Docs**: Added Speechma Local API usage example in `README.md`.
+
+---
+
 <a id="-whats-new-in-v034"></a>
-## 🚀 What's New in v0.3.4 (Patch Release)
+### ✨ Previous Patch: v0.3.4
 
 CineForge **v0.3.4** integrates the **Speechma Local API** (`SPEECHMA_API_URL`, default `http://127.0.0.1:8000`) across all audio and speech capabilities:
 
